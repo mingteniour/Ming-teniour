@@ -11,57 +11,93 @@
   <title>Ming Teniour</title>
 </head>
 <body>
-  <header>
-    <div class="brand">Ming Teniour</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">MT</div>
+      <div>
+        <strong>MING TENIOUR</strong>
+        <small>هدفنا نجاحكم</small>
+      </div>
+    </div>
     <button id="langBtn" type="button">Français</button>
   </header>
 
   <main>
     <section class="welcome">
-      <p class="eyebrow" id="eyebrow">
-        المركز التربوي ودروس الدعم والنوادي الثقافية
-      </p>
+      <p class="eyebrow" id="eyebrow">المركز التربوي ودروس الدعم والنوادي الثقافية</p>
       <h1 id="heading">مرحبا بكم في مينغ تنيور</h1>
       <p id="intro">فضاء رقمي لتنظيم العمل ومتابعة التلامذة.</p>
     </section>
 
-    <section class="panel" aria-labelledby="loginTitle">
+    <section class="panel" id="loginPanel">
       <h2 id="loginTitle">تسجيل الدخول</h2>
 
       <label for="email" id="emailLabel">البريد الإلكتروني</label>
-      <input
-        id="email"
-        type="email"
-        autocomplete="username"
-        placeholder="name@example.com"
-      >
+      <input id="email" type="email" autocomplete="username"
+        placeholder="name@example.com">
 
       <label for="password" id="passwordLabel">كلمة المرور</label>
-      <input
-        id="password"
-        type="password"
-        autocomplete="current-password"
-        placeholder="••••••••"
-      >
+      <input id="password" type="password"
+        autocomplete="current-password" placeholder="••••••••">
 
-      <button class="primary" id="loginBtn" type="button">
-        دخول
-      </button>
+      <button class="primary" id="loginBtn" type="button">دخول</button>
+      <p class="note" id="loginNote">أدخل البريد الإلكتروني وكلمة المرور للدخول.</p>
+    </section>
 
-      <p class="note" id="loginNote">
-        أدخل البريد الإلكتروني وكلمة المرور للدخول.
+    <section id="dashboard" class="dashboard" hidden>
+      <div class="dashboard-heading">
+        <div>
+          <p class="eyebrow">MING TENIOUR</p>
+          <h2 id="welcomeAdmin">فضاء الإدارة</h2>
+          <p id="adminName"></p>
+        </div>
+        <button id="logoutBtn" type="button">خروج</button>
+      </div>
+
+      <div class="modules">
+        <button class="module" type="button" data-module="students">
+          <span>👨‍🎓</span><strong>التلامذة</strong>
+          <small>إدارة ملفات التلامذة</small>
+        </button>
+        <button class="module" type="button" data-module="parents">
+          <span>👨‍👩‍👧</span><strong>الأولياء</strong>
+          <small>حسابات ومتابعة الأولياء</small>
+        </button>
+        <button class="module" type="button" data-module="teachers">
+          <span>👩‍🏫</span><strong>الأساتذة</strong>
+          <small>إدارة الإطار التربوي</small>
+        </button>
+        <button class="module" type="button" data-module="classes">
+          <span>🏫</span><strong>الأقسام</strong>
+          <small>المستويات والأقسام</small>
+        </button>
+        <button class="module" type="button" data-module="schedules">
+          <span>📅</span><strong>الجداول</strong>
+          <small>تنظيم أوقات الدروس</small>
+        </button>
+        <button class="module" type="button" data-module="attendance">
+          <span>✅</span><strong>الحضور والغياب</strong>
+          <small>متابعة الحضور اليومي</small>
+        </button>
+        <button class="module" type="button" data-module="grades">
+          <span>📝</span><strong>الأعداد</strong>
+          <small>نتائج وتقييم التلامذة</small>
+        </button>
+        <button class="module" type="button" data-module="payments">
+          <span>💳</span><strong>الاستخلاصات</strong>
+          <small>متابعة الاشتراكات والخلاص</small>
+        </button>
+      </div>
+
+      <p class="dashboard-note">
+        مرحبا بكم في فضاء إدارة مينغ تنيور. سنضيف وظائف كل قسم بالتدريج.
       </p>
     </section>
   </main>
 
-  <footer>
-    هدفنا نجاحكم · في مينغ تنيور لا يوجد مستحيل
-  </footer>
+  <footer>هدفنا نجاحكم · في مينغ تنيور لا يوجد مستحيل</footer>
 
-  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Application -->
   <script src="app.js"></script>
 </body>
 </html>
