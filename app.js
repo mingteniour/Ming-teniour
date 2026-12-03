@@ -1,6 +1,6 @@
 
 const SUPABASE_URL = "https://yuqgrmrqvuxfrjlomywa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_hyYxxv6JX6xuH8qG9IMBLQ__aGSNuT4";
+const SUPABASE_KEY = "sb_publishable-hyYxxv6JX6xuH8qG9IMBLQ__aGSNuT4";
 
 const client = window.supabase.createClient(
   SUPABASE_URL,
@@ -38,6 +38,12 @@ let language = "ar";
 
 const note = document.getElementById("loginNote");
 const loginBtn = document.getElementById("loginBtn");
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+
+function showMessage(message) {
+  note.textContent = message;
+}
 
 document.getElementById("langBtn").addEventListener("click", () => {
   language = language === "ar" ? "fr" : "ar";
@@ -56,21 +62,42 @@ document.getElementById("langBtn").addEventListener("click", () => {
   document.getElementById("langBtn").textContent = t.switch;
 });
 
+async function openDashboard(user) {
+  const { data: profile, error } = await client
+    .from("profiles")
+    .select("full_name, role")
+    .eq("id", user.id)
+    .single();
+
+  if (error) throw error;
+
+  if (profile.role !== "admin") {
+    await client.auth.signOut();
+    throw new Error("ADMIN_ONLY");
+  }
+
+  document.getElementById("adminName").textContent =
+    "مرحبا " + profile.full_name;
+
+  loginPanel.hidden = true;
+  dashboard.hidden = false;
+}
+
 loginBtn.addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
   if (!email || !password) {
-    note.textContent = language === "ar"
+    showMessage(language === "ar"
       ? "الرجاء إدخال البريد الإلكتروني وكلمة المرور."
-      : "Veuillez saisir votre e-mail et votre mot de passe.";
+      : "Veuillez saisir votre e-mail et votre mot de passe.");
     return;
   }
 
   loginBtn.disabled = true;
-  note.textContent = language === "ar"
+  showMessage(language === "ar"
     ? "جاري التحقق من الحساب..."
-    : "Vérification du compte...";
+    : "Vérification du compte...");
 
   try {
     const { data, error } = await client.auth.signInWithPassword({
@@ -80,46 +107,66 @@ loginBtn.addEventListener("click", async () => {
 
     if (error) throw error;
 
-    const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("full_name, role")
-      .eq("id", data.user.id)
-      .single();
-
-    if (profileError) throw profileError;
-
-    if (profile.role !== "admin") {
-      await client.auth.signOut();
-      throw new Error("ADMIN_ONLY");
-    }
-
-    note.textContent = language === "ar"
-      ? "مرحبا " + profile.full_name + "، تم تسجيل الدخول بنجاح. فضاء الإدارة سيُضاف في المرحلة القادمة."
-      : "Bienvenue " + profile.full_name + ". Connexion réussie. L'espace administration sera ajouté prochainement.";
+    await openDashboard(data.user);
 
     document.getElementById("password").value = "";
 
   } catch (error) {
-    let message;
+    console.error(error);
 
-    if (error.message === "ADMIN_ONLY") {
-      message = language === "ar"
-        ? "هذا الحساب ليس حساب مدير."
-        : "Ce compte n'est pas un compte administrateur.";
-    } else {
-      message = language === "ar"
-        ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
-        : "Connexion impossible. Vérifiez votre e-mail et mot de passe.";
-    }
+    const message = error.message === "ADMIN_ONLY"
+      ? (language === "ar"
+          ? "هذا الحساب ليس حساب مدير."
+          : "Ce compte n'est pas un compte administrateur.")
+      : (language === "ar"
+          ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
+          : "Connexion impossible. Vérifiez votre e-mail et mot de passe.");
 
-    note.textContent = message;
+    showMessage(message);
   } finally {
     loginBtn.disabled = false;
   }
 });
 
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    alert("تعذر تسجيل الخروج.");
+    return;
+  }
+
+  dashboard.hidden = true;
+  loginPanel.hidden = false;
+  document.getElementById("password").value = "";
+  showMessage(language === "ar"
+    ? "تم تسجيل الخروج بنجاح."
+    : "Déconnexion réussie.");
+});
+
+document.querySelectorAll(".module").forEach(button => {
+  button.addEventListener("click", () => {
+    const moduleName = button.dataset.module;
+
+    const messages = {
+      students: "قسم التلامذة: سنضيف إدارة ملفات التلامذة هنا.",
+      parents: "قسم الأولياء: سنضيف حسابات الأولياء وربط أبنائهم هنا.",
+      teachers: "قسم الأساتذة: سنضيف إدارة الأساتذة هنا.",
+      classes: "قسم الأقسام: سنضيف المستويات والأقسام هنا.",
+      schedules: "قسم الجداول: سنضيف جداول الدروس هنا.",
+      attendance: "قسم الحضور والغياب: سنضيف تسجيل الحضور هنا.",
+      grades: "قسم الأعداد: سنضيف متابعة النتائج هنا.",
+      payments: "قسم الاستخلاصات: سنضيف متابعة الاشتراكات هنا."
+    };
+
+    alert(messages[moduleName] || "هذا القسم قيد التطوير.");
+  });
+});
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.log("Service Worker:", error);
+    });
   });
 }
