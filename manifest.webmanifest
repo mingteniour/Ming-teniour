@@ -1,0 +1,10 @@
+{
+  "name": "Ming Teniour",
+  "short_name": "Ming Teniour",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#142b4a",
+  "lang": "ar",
+  "dir": "rtl"
+}
