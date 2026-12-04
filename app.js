@@ -119,7 +119,7 @@ loginBtn.addEventListener("click", async () => {
           ? "هذا الحساب ليس حساب مدير."
           : "Ce compte n'est pas un compte administrateur.")
       : (language === "ar"
-          ? "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور."
+          ? "? "الخطأ الحقيقي: " + error.message ."
           : "Connexion impossible. Vérifiez votre e-mail et mot de passe.");
 
     showMessage(message);
